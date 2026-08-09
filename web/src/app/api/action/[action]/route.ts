@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 const FUNCTIONS_URL =
+  process.env.NHOST_FUNCTIONS_URL ||
   process.env.FUNCTIONS_URL ||
   process.env.NEXT_PUBLIC_FUNCTIONS_URL ||
-  'http://localhost:3001';
+  'https://vlvjmpkxcpcgglnfwyed.functions.ap-south-1.nhost.run/v1';
 
 export async function POST(
   req: NextRequest,

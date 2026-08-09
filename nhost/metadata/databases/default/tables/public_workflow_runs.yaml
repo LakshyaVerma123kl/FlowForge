@@ -14,6 +14,11 @@ array_relationships:
           schema: public
           name: step_runs
 select_permissions:
+  - role: public
+    permission:
+      columns: "*"
+      filter: {}
+      allow_aggregations: true
   - role: user
     permission: 
       columns: "*"

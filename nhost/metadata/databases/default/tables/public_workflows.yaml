@@ -28,6 +28,11 @@ array_relationships:
           schema: public
           name: workflow_runs
 select_permissions:
+  - role: public
+    permission:
+      columns: "*"
+      filter: {}
+      allow_aggregations: true
   - role: owner
     permission: 
       columns: "*"
@@ -70,6 +75,15 @@ select_permissions:
               _eq: X-Hasura-User-Id
       allow_aggregations: true
 insert_permissions:
+  - role: public
+    permission:
+      check: {}
+      columns:
+        - org_id
+        - name
+        - description
+        - is_active
+        - created_by
   - role: owner
     permission: 
       check:
@@ -101,6 +115,13 @@ insert_permissions:
         - is_active
         - created_by
 update_permissions:
+  - role: public
+    permission:
+      columns:
+        - name
+        - description
+        - is_active
+      filter: {}
   - role: owner
     permission: 
       columns:
@@ -128,6 +149,9 @@ update_permissions:
             role:
               _eq: editor
 delete_permissions:
+  - role: public
+    permission:
+      filter: {}
   - role: owner
     permission: 
       filter:

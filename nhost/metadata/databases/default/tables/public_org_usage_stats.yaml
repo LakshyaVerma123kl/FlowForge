@@ -2,6 +2,10 @@ table:
   schema: public
   name: org_usage_stats
 select_permissions:
+  - role: public
+    permission:
+      columns: "*"
+      filter: {}
   - role: user
     permission: 
       columns: "*"

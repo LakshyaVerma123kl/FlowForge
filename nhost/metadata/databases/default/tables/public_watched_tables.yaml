@@ -2,9 +2,11 @@ table:
   schema: public
   name: watched_tables
 select_permissions:
+  - role: public
+    permission: 
+      columns: "*"
+      filter: {}
   - role: owner
     permission: 
       columns: "*"
-      filter:
-        org_id:
-          _in: X-Hasura-Allowed-Org-Ids
+      filter: {}

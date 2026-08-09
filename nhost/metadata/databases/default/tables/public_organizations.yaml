@@ -17,6 +17,10 @@ array_relationships:
           schema: public
           name: workflows
 select_permissions:
+  - role: public
+    permission:
+      columns: "*"
+      filter: {}
   - role: owner
     permission: 
       columns: "*"

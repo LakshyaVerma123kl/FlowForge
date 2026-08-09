@@ -6,6 +6,10 @@ object_relationships:
     using: 
       foreign_key_constraint_on: org_id
 select_permissions:
+  - role: public
+    permission:
+      columns: "*"
+      filter: {}
   - role: owner
     permission: 
       columns: "*"
@@ -60,6 +64,13 @@ select_permissions:
             user_id:
               _eq: X-Hasura-User-Id
 insert_permissions:
+  - role: public
+    permission:
+      check: {}
+      columns:
+        - user_id
+        - org_id
+        - role
   - role: owner
     permission: 
       check:

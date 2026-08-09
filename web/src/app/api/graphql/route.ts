@@ -1,14 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-const HASURA_ENDPOINT =
-  process.env.HASURA_GRAPHQL_ENDPOINT ||
+const GRAPHQL_ENDPOINT =
+  process.env.NHOST_GRAPHQL_URL ||
   process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT ||
-  'http://localhost:8080/v1/graphql';
+  process.env.HASURA_GRAPHQL_ENDPOINT ||
+  'https://vlvjmpkxcpcgglnfwyed.graphql.ap-south-1.nhost.run/v1';
 
-const HASURA_ADMIN_SECRET =
+const ADMIN_SECRET =
   process.env.HASURA_GRAPHQL_ADMIN_SECRET ||
-  process.env.HASURA_ADMIN_SECRET ||
-  'nhost-admin-secret';
+  process.env.HASURA_ADMIN_SECRET;
 
 export async function POST(req: NextRequest) {
   try {
@@ -17,15 +17,19 @@ export async function POST(req: NextRequest) {
 
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
-      'x-hasura-admin-secret': HASURA_ADMIN_SECRET,
     };
 
-    if (userId) {
-      headers['x-hasura-role'] = role || 'user';
-      headers['x-hasura-user-id'] = userId;
+    if (ADMIN_SECRET && ADMIN_SECRET !== 'nhost-admin-secret') {
+      headers['x-hasura-admin-secret'] = ADMIN_SECRET;
+      if (userId) {
+        headers['x-hasura-role'] = role || 'user';
+        headers['x-hasura-user-id'] = userId;
+      }
+    } else {
+      headers['x-hasura-role'] = 'public';
     }
 
-    const res = await fetch(HASURA_ENDPOINT, {
+    const res = await fetch(GRAPHQL_ENDPOINT, {
       method: 'POST',
       headers,
       body: JSON.stringify({ query, variables }),
@@ -35,7 +39,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(data, { status: res.status });
   } catch (error: any) {
     return NextResponse.json(
-      { errors: [{ message: error.message || 'Internal GraphQL error' }] },
+      { errors: [{ message: error.message || 'Internal GraphQL proxy error' }] },
       { status: 500 }
     );
   }

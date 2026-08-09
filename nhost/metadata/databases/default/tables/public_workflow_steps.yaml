@@ -14,6 +14,10 @@ array_relationships:
           schema: public
           name: step_runs
 select_permissions:
+  - role: public
+    permission:
+      columns: "*"
+      filter: {}
   - role: user
     permission: 
       columns: "*"
@@ -24,6 +28,15 @@ select_permissions:
               user_id:
                 _eq: X-Hasura-User-Id
 insert_permissions:
+  - role: public
+    permission:
+      check: {}
+      columns:
+        - workflow_id
+        - step_order
+        - step_type
+        - name
+        - config
   - role: owner
     permission: 
       check:
@@ -57,6 +70,14 @@ insert_permissions:
         - name
         - config
 update_permissions:
+  - role: public
+    permission:
+      columns:
+        - step_order
+        - step_type
+        - name
+        - config
+      filter: {}
   - role: owner
     permission: 
       columns:
@@ -87,6 +108,9 @@ update_permissions:
               role:
                 _eq: editor
 delete_permissions:
+  - role: public
+    permission:
+      filter: {}
   - role: owner
     permission: 
       filter:
