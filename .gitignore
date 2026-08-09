@@ -25,5 +25,7 @@ Thumbs.db
 # Docker
 pgdata/
 
-# Logs
+# Archives & Logs
+*.zip
+*.tar.gz
 *.log
