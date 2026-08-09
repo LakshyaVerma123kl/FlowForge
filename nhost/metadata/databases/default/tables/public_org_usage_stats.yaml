@@ -1,0 +1,8 @@
+table:
+  schema: public
+  name: org_usage_stats
+select_permissions:
+  - role: user
+    permission: 
+      columns: "*"
+      filter: {}

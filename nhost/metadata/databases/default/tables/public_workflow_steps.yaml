@@ -1,0 +1,109 @@
+table:
+  schema: public
+  name: workflow_steps
+object_relationships:
+  - name: workflow
+    using: 
+      foreign_key_constraint_on: workflow_id
+array_relationships:
+  - name: step_runs
+    using: 
+      foreign_key_constraint_on:
+        column: workflow_step_id
+        table:
+          schema: public
+          name: step_runs
+select_permissions:
+  - role: user
+    permission: 
+      columns: "*"
+      filter:
+        workflow:
+          organization:
+            org_members:
+              user_id:
+                _eq: X-Hasura-User-Id
+insert_permissions:
+  - role: owner
+    permission: 
+      check:
+        workflow:
+          organization:
+            org_members:
+              user_id:
+                _eq: X-Hasura-User-Id
+              role:
+                _eq: owner
+      columns:
+        - workflow_id
+        - step_order
+        - step_type
+        - name
+        - config
+  - role: editor
+    permission: 
+      check:
+        workflow:
+          organization:
+            org_members:
+              user_id:
+                _eq: X-Hasura-User-Id
+              role:
+                _eq: editor
+      columns:
+        - workflow_id
+        - step_order
+        - step_type
+        - name
+        - config
+update_permissions:
+  - role: owner
+    permission: 
+      columns:
+        - step_order
+        - step_type
+        - name
+        - config
+      filter:
+        workflow:
+          organization:
+            org_members:
+              user_id:
+                _eq: X-Hasura-User-Id
+              role:
+                _eq: owner
+  - role: editor
+    permission: 
+      columns:
+        - step_order
+        - name
+        - config
+      filter:
+        workflow:
+          organization:
+            org_members:
+              user_id:
+                _eq: X-Hasura-User-Id
+              role:
+                _eq: editor
+delete_permissions:
+  - role: owner
+    permission: 
+      filter:
+        workflow:
+          organization:
+            org_members:
+              user_id:
+                _eq: X-Hasura-User-Id
+              role:
+                _eq: owner
+  - role: editor
+    permission: 
+      filter:
+        workflow:
+          organization:
+            org_members:
+              user_id:
+                _eq: X-Hasura-User-Id
+              role:
+                _eq: editor

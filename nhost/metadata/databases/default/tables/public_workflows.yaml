@@ -1,0 +1,139 @@
+table:
+  schema: public
+  name: workflows
+object_relationships:
+  - name: organization
+    using: 
+      foreign_key_constraint_on: org_id
+array_relationships:
+  - name: workflow_steps
+    using: 
+      foreign_key_constraint_on:
+        column: workflow_id
+        table:
+          schema: public
+          name: workflow_steps
+  - name: workflow_triggers
+    using: 
+      foreign_key_constraint_on:
+        column: workflow_id
+        table:
+          schema: public
+          name: workflow_triggers
+  - name: workflow_runs
+    using: 
+      foreign_key_constraint_on:
+        column: workflow_id
+        table:
+          schema: public
+          name: workflow_runs
+select_permissions:
+  - role: owner
+    permission: 
+      columns: "*"
+      filter:
+        organization:
+          org_members:
+            user_id:
+              _eq: X-Hasura-User-Id
+            role:
+              _eq: owner
+      allow_aggregations: true
+  - role: editor
+    permission: 
+      columns: "*"
+      filter:
+        organization:
+          org_members:
+            user_id:
+              _eq: X-Hasura-User-Id
+            role:
+              _eq: editor
+      allow_aggregations: true
+  - role: viewer
+    permission: 
+      columns: "*"
+      filter:
+        organization:
+          org_members:
+            user_id:
+              _eq: X-Hasura-User-Id
+            role:
+              _eq: viewer
+  - role: user
+    permission: 
+      columns: "*"
+      filter:
+        organization:
+          org_members:
+            user_id:
+              _eq: X-Hasura-User-Id
+      allow_aggregations: true
+insert_permissions:
+  - role: owner
+    permission: 
+      check:
+        organization:
+          org_members:
+            user_id:
+              _eq: X-Hasura-User-Id
+            role:
+              _eq: owner
+      columns:
+        - org_id
+        - name
+        - description
+        - is_active
+        - created_by
+  - role: editor
+    permission: 
+      check:
+        organization:
+          org_members:
+            user_id:
+              _eq: X-Hasura-User-Id
+            role:
+              _eq: editor
+      columns:
+        - org_id
+        - name
+        - description
+        - is_active
+        - created_by
+update_permissions:
+  - role: owner
+    permission: 
+      columns:
+        - name
+        - description
+        - is_active
+      filter:
+        organization:
+          org_members:
+            user_id:
+              _eq: X-Hasura-User-Id
+            role:
+              _eq: owner
+  - role: editor
+    permission: 
+      columns:
+        - name
+        - description
+        - is_active
+      filter:
+        organization:
+          org_members:
+            user_id:
+              _eq: X-Hasura-User-Id
+            role:
+              _eq: editor
+delete_permissions:
+  - role: owner
+    permission: 
+      filter:
+        organization:
+          org_members:
+            user_id:
+              _eq: X-Hasura-User-Id
+            role:
+              _eq: owner

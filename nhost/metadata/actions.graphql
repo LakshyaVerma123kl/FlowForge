@@ -1,0 +1,39 @@
+type Mutation {
+  triggerWorkflowRun(arg: TriggerWorkflowRunInput!): TriggerWorkflowRunOutput
+  approveStep(arg: ApproveStepInput!): ApproveStepOutput
+  webhookTrigger(arg: WebhookTriggerInput!): WebhookTriggerOutput
+}
+
+input TriggerWorkflowRunInput {
+  workflow_id: uuid!
+  trigger_type: String
+  input: jsonb
+}
+
+input ApproveStepInput {
+  step_run_id: uuid!
+}
+
+input WebhookTriggerInput {
+  workflow_id: uuid!
+  secret: String!
+  payload: jsonb
+}
+
+type TriggerWorkflowRunOutput {
+  workflow_run_id: uuid!
+  status: String!
+  message: String!
+}
+
+type ApproveStepOutput {
+  success: Boolean!
+  message: String!
+  workflow_run_id: uuid
+}
+
+type WebhookTriggerOutput {
+  workflow_run_id: uuid!
+  status: String!
+  message: String!
+}
