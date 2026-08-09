@@ -1,0 +1,37 @@
+version: "3.8"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: workflow_builder
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./nhost/migrations/default/001_initial_schema/up.sql:/docker-entrypoint-initdb.d/01_schema.sql
+      - ./nhost/seeds/default/001_seed.sql:/docker-entrypoint-initdb.d/02_seed.sql
+
+  hasura:
+    image: hasura/graphql-engine:v2.43.0
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres
+    environment:
+      HASURA_GRAPHQL_DATABASE_URL: postgres://postgres:postgres@postgres:5432/workflow_builder
+      HASURA_GRAPHQL_ADMIN_SECRET: nhost-admin-secret
+      HASURA_GRAPHQL_ENABLE_CONSOLE: "true"
+      HASURA_GRAPHQL_DEV_MODE: "true"
+      HASURA_GRAPHQL_ENABLED_LOG_TYPES: startup, http-log, webhook-log, websocket-log, query-log
+      HASURA_GRAPHQL_JWT_SECRET: '{"type":"HS256","key":"0123456789012345678901234567890123456789012345678901234567890123"}'
+      HASURA_GRAPHQL_UNAUTHORIZED_ROLE: public
+      NHOST_FUNCTIONS_URL: http://host.docker.internal:3001
+      ACTION_BASE_URL: http://host.docker.internal:3001
+
+volumes:
+  pgdata:
