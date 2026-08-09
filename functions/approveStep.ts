@@ -25,8 +25,6 @@ export default async function approveStep(req: Request, res: Response) {
     if (!userId) {
       return res.status(401).json({ message: 'Authentication required' });
     }
-
-    // ── Layer 2: Step-level gating ─────────────────────────
     // Approval requires owner or editor role (checked in the Action handler,
     // not just DB permissions, because this is a mid-execution decision)
     const membership = await getStepRunMembership(userId, stepRunId);
@@ -43,8 +41,6 @@ export default async function approveStep(req: Request, res: Response) {
     }
 
     const client = getAdminClient();
-
-    // ── Verify step is awaiting approval ───────────────────
     const stepQuery = `
       query GetStepRun($id: uuid!) {
         step_runs_by_pk(id: $id) {
@@ -91,8 +87,6 @@ export default async function approveStep(req: Request, res: Response) {
         message: 'This approval gate requires owner role',
       });
     }
-
-    // ── Approve the step ───────────────────────────────────
     const approveMutation = `
       mutation ApproveStepRun($id: uuid!, $userId: uuid!, $now: timestamptz!) {
         update_step_runs_by_pk(
@@ -112,8 +106,6 @@ export default async function approveStep(req: Request, res: Response) {
       userId,
       now: new Date().toISOString(),
     });
-
-    // ── Resume workflow from next step ─────────────────────
     const runId = stepRun.workflow_run_id;
     const workflowId = stepRun.workflow_run.workflow_id;
     const orgId = stepRun.workflow_run.workflow.org_id;
@@ -136,8 +128,6 @@ export default async function approveStep(req: Request, res: Response) {
       message: 'Step approved, workflow resuming',
       workflow_run_id: runId,
     });
-
-    // ── Resume execution in background ─────────────────────
     resumeWorkflow(client, runId, workflowId, currentStepOrder, stepRun.output, orgId);
   } catch (err: any) {
     console.error('[approveStep] Error:', err);

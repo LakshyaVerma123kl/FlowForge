@@ -11,8 +11,6 @@ import { executeStepWithRetry } from './_utils/engine.js';
 export default async function scheduledTrigger(req: Request, res: Response) {
   try {
     const client = getAdminClient();
-
-    // ── Fetch all active scheduled triggers ────────────────
     const triggersQuery = `
       query GetScheduledTriggers {
         workflow_triggers(where: {

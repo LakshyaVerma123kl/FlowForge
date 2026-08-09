@@ -1,6 +1,4 @@
-// ============================================================
-// GraphQL Queries
-// ============================================================
+
 
 export const GET_ORG_WORKFLOWS = `
   query GetOrgWorkflows($orgId: uuid!) {
@@ -193,10 +191,6 @@ export const GET_ORG_RUNS = `
   }
 `;
 
-// ============================================================
-// GraphQL Mutations
-// ============================================================
-
 export const CREATE_WORKFLOW = `
   mutation CreateWorkflow(
     $orgId: uuid!
@@ -324,10 +318,6 @@ export const DELETE_ORG_MEMBER = `
     }
   }
 `;
-
-// ============================================================
-// GraphQL Subscriptions
-// ============================================================
 
 export const SUBSCRIBE_RUN_STEPS = `
   subscription StepRunProgress($runId: uuid!) {

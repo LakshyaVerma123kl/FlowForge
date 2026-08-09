@@ -23,10 +23,6 @@ export function getUserClient(userId: string, role: string): GraphQLClient {
   });
 }
 
-// ============================================================
-// Auth Helpers
-// ============================================================
-
 export interface MemberInfo {
   user_id: string;
   org_id: string;
@@ -165,10 +161,6 @@ export async function incrementQuota(orgId: string): Promise<void> {
   `;
   await client.request(mutation, { orgId });
 }
-
-// ============================================================
-// Step Type Permission Check (Layer 2)
-// ============================================================
 
 /** 
  * Some step types require owner role:

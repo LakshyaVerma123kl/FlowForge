@@ -1,9 +1,5 @@
 import { getAdminClient } from './graphql.js';
 
-// ============================================================
-// Workflow Execution Engine
-// ============================================================
-
 export interface StepDefinition {
   id: string;
   step_order: number;
@@ -115,10 +111,6 @@ export async function executeStepWithRetry(
 
   return { status: 'failed', output: null, error: 'Max retries exceeded' };
 }
-
-// ============================================================
-// Step Type Implementations
-// ============================================================
 
 async function executeLLMCall(
   config: Record<string, any>,
@@ -350,10 +342,6 @@ async function executeApprovalGate(
     },
   };
 }
-
-// ============================================================
-// Helper Functions
-// ============================================================
 
 /**
  * Simple template interpolation: replaces {{input.field}}, {{prev.output}}, etc.

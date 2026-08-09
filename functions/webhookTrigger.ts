@@ -20,8 +20,6 @@ export default async function webhookTrigger(req: Request, res: Response) {
     }
 
     const client = getAdminClient();
-
-    // ── Verify webhook trigger exists and secret matches ───
     const triggerQuery = `
       query GetWebhookTrigger($workflowId: uuid!) {
         workflow_triggers(where: {
@@ -62,14 +60,10 @@ export default async function webhookTrigger(req: Request, res: Response) {
     if (!trigger.workflow.is_active) {
       return res.status(400).json({ message: 'Workflow is not active' });
     }
-
-    // ── Quota check ────────────────────────────────────────
     const org = trigger.workflow.organization;
     if (org.quota_used >= org.quota_limit) {
       return res.status(429).json({ message: 'Organization quota exhausted' });
     }
-
-    // ── Create workflow run ────────────────────────────────
     const createRunMutation = `
       mutation CreateWebhookRun($workflowId: uuid!) {
         insert_workflow_runs_one(object: {
@@ -87,8 +81,6 @@ export default async function webhookTrigger(req: Request, res: Response) {
       workflowId: workflow_id,
     });
     const runId = runData.insert_workflow_runs_one.id;
-
-    // ── Fetch and create step runs ─────────────────────────
     const stepsQuery = `
       query GetSteps($workflowId: uuid!) {
         workflow_steps(

@@ -28,8 +28,6 @@ export default async function triggerWorkflowRun(req: Request, res: Response) {
     if (!userId) {
       return res.status(401).json({ message: 'Authentication required' });
     }
-
-    // ── Layer 1: Org + Role check ──────────────────────────
     const membership = await getWorkflowMembership(userId, workflowId);
     if (!membership) {
       return res.status(403).json({ message: 'Access denied: not a member of this workflow\'s organization' });
@@ -38,8 +36,6 @@ export default async function triggerWorkflowRun(req: Request, res: Response) {
     if (membership.role === 'viewer') {
       return res.status(403).json({ message: 'Access denied: viewers cannot trigger workflow runs' });
     }
-
-    // ── Quota check ────────────────────────────────────────
     const quota = await checkOrgQuota(membership.org_id);
     if (!quota.allowed) {
       return res.status(429).json({
@@ -48,8 +44,6 @@ export default async function triggerWorkflowRun(req: Request, res: Response) {
     }
 
     const client = getAdminClient();
-
-    // ── Create workflow run ────────────────────────────────
     const createRunMutation = `
       mutation CreateRun($workflowId: uuid!, $userId: uuid!, $triggerType: trigger_type!) {
         insert_workflow_runs_one(object: {
@@ -70,8 +64,6 @@ export default async function triggerWorkflowRun(req: Request, res: Response) {
       triggerType,
     });
     const runId = runData.insert_workflow_runs_one.id;
-
-    // ── Fetch ordered steps ────────────────────────────────
     const stepsQuery = `
       query GetSteps($workflowId: uuid!) {
         workflow_steps(
@@ -94,8 +86,6 @@ export default async function triggerWorkflowRun(req: Request, res: Response) {
       await updateRunStatus(client, runId, 'failed', 'No steps defined in workflow');
       return res.status(400).json({ message: 'Workflow has no steps' });
     }
-
-    // ── Create step_run records for all steps ──────────────
     const stepRunInserts = steps.map((step) => ({
       workflow_run_id: runId,
       workflow_step_id: step.id,
@@ -121,15 +111,11 @@ export default async function triggerWorkflowRun(req: Request, res: Response) {
     for (const sr of stepRunsData.insert_step_runs.returning) {
       stepRunMap.set(sr.workflow_step_id, sr.id);
     }
-
-    // ── Return immediately, execute in background ──────────
     res.status(200).json({
       workflow_run_id: runId,
       status: 'running',
       message: 'Workflow run started',
     });
-
-    // ── Execute steps sequentially (async) ─────────────────
     executeWorkflowSteps(client, runId, steps, stepRunMap, triggerInput, membership.org_id);
   } catch (err: any) {
     console.error('[triggerWorkflowRun] Error:', err);

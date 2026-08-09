@@ -1,164 +1,102 @@
-# AI Agent Workflow Builder
+# FlowForge AI
 
-A mini **n8n** purpose-built for chaining AI agent steps, with multi-org isolation, role-based permissions, live execution monitoring, and approval gates.
+Workflow automation tool for chaining AI agent steps. Supports multi-org isolation, role-based access, live execution monitoring, and approval gates.
 
-Built with **nhost + Hasura + PostgreSQL + GraphQL + Next.js**.
-
-![Status](https://img.shields.io/badge/status-working-brightgreen)
+Stack: **Nhost + Hasura + PostgreSQL + GraphQL + Next.js**
 
 ---
 
-## Quick Start
+## Setup
 
-### Prerequisites
+### Requirements
 
-- **Node.js** ≥ 18
-- **Docker** & Docker Compose
-- (Optional) Groq API key for real LLM calls — works without it using stub mode
+- Node.js 18+
+- Docker & Docker Compose
+- Groq API key (optional — works without it in stub mode)
 
-### 1. Clone & Install
+### Install
 
 ```bash
 git clone <repo-url>
-cd ai-workflow-builder
+cd FlowForge
 npm install
 cd web && npm install && cd ..
 ```
 
-### 2. Environment Setup
+### Environment
 
 ```bash
 cp .env.example .env
-# Edit .env if you have a Groq API key:
-# GROQ_API_KEY=gsk_your_key_here
+# optionally set GROQ_API_KEY for real LLM responses
 ```
 
-### 3. Start the Database & Hasura
+### Run
 
 ```bash
 docker-compose up -d
-# Wait ~15 seconds for Postgres and Hasura to start
-```
-
-### 4. Apply Hasura Metadata
-
-```bash
 npx tsx scripts/setup-hasura.ts
+npx tsx functions/server.ts  # port 3001
+cd web && npm run dev        # port 3000
 ```
 
-This automatically:
-- Tracks all tables and creates relationships
-- Configures both permission layers (org-scoping + step-level gating)
-- Registers Hasura Actions (triggerWorkflowRun, approveStep, webhookTrigger)
-- Sets up the cron trigger for scheduled workflows
-
-### 5. Start the Functions Server
-
-```bash
-npx tsx functions/server.ts
-# Runs on http://localhost:3001
-```
-
-### 6. Start the Frontend
-
-```bash
-cd web
-npm run dev
-# Runs on http://localhost:3000
-```
-
-### 7. Open the App
-
-Visit **http://localhost:3000** and select a demo user to log in.
+Open **http://localhost:3000** and pick a demo user.
 
 ---
-
-## Architecture
-
-```
-Next.js Frontend ─── GraphQL ──→ Hasura Engine ──→ PostgreSQL
-                                      │
-                                      ├── Actions ──→ Functions Server
-                                      │                    │
-                                      │                    ├── triggerWorkflowRun
-                                      │                    ├── approveStep
-                                      │                    ├── webhookTrigger
-                                      │                    └── scheduledTrigger
-                                      │
-                                      ├── Subscriptions (WebSocket)
-                                      └── Event/Cron Triggers
-```
 
 ## Demo Users
 
-| User  | Organization   | Role   | Can Do                                    |
-|-------|---------------|--------|-------------------------------------------|
-| Alice | Acme AI Labs  | Owner  | Full control, manage members, all steps   |
-| Bob   | Acme AI Labs  | Editor | Create/edit workflows, trigger runs       |
-| Carol | Acme AI Labs  | Viewer | Read-only, cannot trigger                 |
-| Dave  | Nova Research | Owner  | Full control (separate org)               |
-| Eve   | Nova Research | Editor | Create/edit in Nova Research only          |
+| User  | Org            | Role   | Access                              |
+|-------|---------------|--------|-------------------------------------|
+| Alice | Acme AI Labs  | Owner  | Full control, manage members        |
+| Bob   | Acme AI Labs  | Editor | Create/edit workflows, trigger runs |
+| Carol | Acme AI Labs  | Viewer | Read-only                           |
+| Dave  | Nova Research | Owner  | Full control (separate org)         |
+| Eve   | Nova Research | Editor | Create/edit in Nova only            |
 
 ## Step Types
 
-| Type               | Icon | Description                        | Restrictions       |
-|-------------------|------|------------------------------------|---------------------|
-| `llm_call`        | 🤖   | Calls Groq LLM API               | —                   |
-| `http_request`    | 🌐   | Generic external API call          | —                   |
-| `db_write`        | 💾   | Saves result to database           | Owner only to add   |
-| `notify`          | 🔔   | Sends alert/notification           | Owner only to add   |
-| `conditional_branch` | 🔀 | If/else based on previous output | —                   |
-| `approval_gate`   | ✅   | Pauses run until approved          | Owner/Editor approve |
+| Type               | Description                    |
+|-------------------|--------------------------------|
+| `llm_call`        | Calls Groq LLM API            |
+| `http_request`    | External API call              |
+| `db_write`        | Save result (owner only)       |
+| `notify`          | Send alert (owner only)        |
+| `conditional_branch` | If/else on previous output |
+| `approval_gate`   | Pause until approved           |
 
-## Trigger Types
+## Triggers
 
-| Type            | Description                                 |
-|-----------------|---------------------------------------------|
-| `manual`        | User clicks Run button                      |
-| `webhook`       | External system calls inbound endpoint       |
-| `scheduled`     | Cron-based via Hasura cron trigger           |
-| `database_event`| Row change in watched table (Event Trigger)  |
+| Type            | Description                          |
+|-----------------|--------------------------------------|
+| `manual`        | User clicks Run                      |
+| `webhook`       | Inbound HTTP from external system    |
+| `scheduled`     | Cron via Hasura                      |
+| `database_event`| Row change in watched table          |
 
-## Permission Model
+## Permissions
 
-### Layer 1 — Org + Role Scoping (Hasura Permissions)
+**Layer 1 (Hasura row-level):** Every query filters through `org_members`, so Org A data is invisible to Org B users regardless of role.
 
-Every permission rule scopes through `org_members` so an editor in Org A **cannot** see or touch Org B's data, even with the same role. Implemented via Hasura's row-level permission system.
+**Layer 2 (Action handler code):** Step-level gating that can't be expressed as row filters — e.g., only owners can add `db_write` steps, and approval gates verify the approver's role at runtime before resuming execution.
 
-### Layer 2 — Step-Level Gating (Action Handlers)
-
-Enforced in the Action handler code, not just database permissions:
-- Only **owners** can add `db_write`, `notify` steps, or `webhook` triggers
-- Approval gates check the approver's role **in the handler** before resuming
-- This is a mid-execution decision that can't be a simple row permission
-
-## LLM API
-
-Uses **Groq** (free tier). If no `GROQ_API_KEY` is set, the system runs in **stub mode** with a simulated response and artificial delay. Set your key in `.env` for real LLM calls.
-
----
-
-## Project Structure
+## Project Layout
 
 ```
-├── docker-compose.yml          # Postgres + Hasura
-├── functions/                  # Serverless Action handlers
-│   ├── server.ts              # Express server
-│   ├── triggerWorkflowRun.ts  # Workflow execution engine
-│   ├── approveStep.ts         # Approval gate handler
-│   ├── webhookTrigger.ts      # Webhook trigger
-│   ├── scheduledTrigger.ts    # Cron trigger handler
-│   └── _utils/                # Shared utilities
+├── docker-compose.yml
+├── functions/              # Action handlers
+│   ├── triggerWorkflowRun.ts
+│   ├── approveStep.ts
+│   ├── webhookTrigger.ts
+│   ├── scheduledTrigger.ts
+│   └── _utils/
 ├── nhost/
-│   ├── migrations/            # SQL schema
-│   ├── metadata/              # Hasura metadata
-│   └── seeds/                 # Seed data
+│   ├── migrations/
+│   ├── metadata/
+│   └── seeds/
 ├── scripts/
-│   └── setup-hasura.ts        # Metadata setup script
-├── web/                       # Next.js frontend
-│   └── src/
-│       ├── app/               # Pages (App Router)
-│       ├── lib/               # Auth, GraphQL, queries
-│       └── ...
-└── README.md
+│   └── setup-hasura.ts
+└── web/                    # Next.js frontend
+    └── src/
+        ├── app/
+        └── lib/
 ```

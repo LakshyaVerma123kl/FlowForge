@@ -136,8 +136,6 @@ async function main() {
     await new Promise(r => setTimeout(r, 2000));
   }
   console.log('✓ Hasura is ready\n');
-
-  // ── 1. Track Tables ──────────────────────────────────────
   console.log('📋 Tracking tables...');
   const tables = [
     'organizations', 'org_members', 'workflows', 'workflow_steps',
@@ -148,8 +146,6 @@ async function main() {
   }
   // Track view
   await trackTable('public', 'org_usage_stats');
-
-  // ── 2. Relationships ─────────────────────────────────────
   console.log('\n🔗 Creating relationships...');
 
   const pub = (name: string): TrackTableArgs => ({ schema: 'public', name });
@@ -181,8 +177,6 @@ async function main() {
   // step_runs relationships
   await createObjectRelationship(pub('step_runs'), 'workflow_run', 'workflow_run_id');
   await createObjectRelationship(pub('step_runs'), 'workflow_step', 'workflow_step_id');
-
-  // ── 3. Permissions (Layer 1: Org + Role Scoping) ─────────
   console.log('\n🔒 Setting up permissions...');
 
   // The key filter pattern: scope through org_members
@@ -244,8 +238,6 @@ async function main() {
 
   // -- org_usage_stats (view) --
   await createSelectPermission(pub('org_usage_stats'), 'user', {});
-
-  // ── 4. Actions ───────────────────────────────────────────
   console.log('\n⚡ Creating actions...');
 
   // Define custom types FIRST before referencing them in actions
@@ -340,8 +332,6 @@ async function main() {
       role: 'user',
     });
   }
-
-  // ── 5. Cron Trigger ──────────────────────────────────────
   console.log('\n⏰ Creating cron trigger...');
   await hasuraQuery('create_cron_trigger', {
     name: 'check_scheduled_workflows',

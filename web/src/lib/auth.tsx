@@ -1,10 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
-
-// ============================================================
-// Types
-// ============================================================
+import { graphqlQuery } from './graphql';
 
 export interface User {
   id: string;
@@ -46,10 +43,6 @@ interface AuthContextType extends AuthState {
 
 const AuthContext = createContext<AuthContextType | null>(null);
 
-// ============================================================
-// Demo Users (for local development without nhost auth)
-// ============================================================
-
 export const DEMO_USERS: Record<string, User> = {
   'alice': { id: '00000000-0000-0000-0000-000000000001', email: 'alice@acme.com', displayName: 'Alice (Org A Owner)' },
   'bob': { id: '00000000-0000-0000-0000-000000000002', email: 'bob@acme.com', displayName: 'Bob (Org A Editor)' },
@@ -57,13 +50,6 @@ export const DEMO_USERS: Record<string, User> = {
   'dave': { id: '00000000-0000-0000-0000-000000000004', email: 'dave@nova.com', displayName: 'Dave (Org B Owner)' },
   'eve': { id: '00000000-0000-0000-0000-000000000005', email: 'eve@nova.com', displayName: 'Eve (Org B Editor)' },
 };
-
-const HASURA_ENDPOINT = process.env.NEXT_PUBLIC_GRAPHQL_ENDPOINT || 'http://localhost:8080/v1/graphql';
-const HASURA_ADMIN_SECRET = 'nhost-admin-secret';
-
-// ============================================================
-// Provider
-// ============================================================
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>({
@@ -78,37 +64,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const fetchOrgsForUser = useCallback(async (userId: string) => {
     try {
-      const res = await fetch(HASURA_ENDPOINT, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-hasura-admin-secret': HASURA_ADMIN_SECRET,
-        },
-        body: JSON.stringify({
-          query: `
-            query GetUserOrgs($userId: uuid!) {
-              org_members(where: { user_id: { _eq: $userId } }) {
+      const data = await graphqlQuery(
+        `
+          query GetUserOrgs($userId: uuid!) {
+            org_members(where: { user_id: { _eq: $userId } }) {
+              id
+              user_id
+              org_id
+              role
+              organization {
                 id
-                user_id
-                org_id
-                role
-                organization {
-                  id
-                  name
-                  slug
-                  quota_limit
-                  quota_used
-                }
+                name
+                slug
+                quota_limit
+                quota_used
               }
             }
-          `,
-          variables: { userId },
-        }),
-      });
+          }
+        `,
+        { userId },
+        userId
+      );
 
-      const data = await res.json();
-      const members = data.data?.org_members || [];
-      const orgs = members.map((m: any) => m.organization);
+      const members = data?.org_members || [];
+      const orgs = members.map((m: any) => m.organization).filter(Boolean);
       return { orgs, memberships: members };
     } catch (err) {
       console.error('Failed to fetch orgs:', err);
@@ -137,7 +116,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       memberships,
     });
 
-    // Persist to localStorage
     if (typeof window !== 'undefined') {
       localStorage.setItem('wf_user', JSON.stringify(user));
     }
@@ -187,7 +165,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
   }, [state.user, fetchOrgsForUser]);
 
-  // Restore session from localStorage
   useEffect(() => {
     const stored = typeof window !== 'undefined' ? localStorage.getItem('wf_user') : null;
     if (stored) {

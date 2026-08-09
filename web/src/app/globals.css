@@ -1,12 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
-/* ============================================================
-   FlowForge AI — Design System
-   Inspired by Linear, Raycast, Vercel — not generic dashboards
-   ============================================================ */
 
 :root {
-  /* The palette: muted earth + electric accent. NOT the usual blue-purple AI gradient. */
   --bg-root: #09090b;
   --bg-surface: #111113;
   --bg-elevated: #18181b;
@@ -15,8 +10,6 @@
   --bg-overlay: rgba(0, 0, 0, 0.72);
   --bg-subtle: rgba(255, 255, 255, 0.025);
   --bg-subtle-hover: rgba(255, 255, 255, 0.05);
-
-  /* Accent: a distinctive warm mint — stands out from generic blues */
   --accent: #2dd4a8;
   --accent-hover: #34eabc;
   --accent-dim: rgba(45, 212, 168, 0.1);
@@ -62,8 +55,6 @@
   --radius-lg: 12px;
   --radius-xl: 16px;
   --radius-full: 9999px;
-
-  /* Motion — snappy, not sluggish */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --duration-fast: 120ms;
@@ -75,9 +66,7 @@
   --font-mono: 'JetBrains Mono', 'SF Mono', monospace;
 }
 
-/* ============================================================
-   Reset & Base
-   ============================================================ */
+/* --- */
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -96,8 +85,6 @@ body {
   overflow-x: hidden;
   letter-spacing: -0.011em;
 }
-
-/* Scrollbar: near-invisible */
 ::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--text-ghost); border-radius: var(--radius-full); }
@@ -105,9 +92,7 @@ body {
 
 a { color: inherit; text-decoration: none; }
 
-/* ============================================================
-   Layout — Clean sidebar + content
-   ============================================================ */
+/* --- */
 
 .app-layout {
   display: grid;
@@ -289,9 +274,7 @@ a { color: inherit; text-decoration: none; }
   max-width: 1200px;
 }
 
-/* ============================================================
-   Cards — Subtle, not boxy
-   ============================================================ */
+/* --- */
 
 .card {
   background: var(--bg-surface);
@@ -323,8 +306,6 @@ a { color: inherit; text-decoration: none; }
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
   gap: 12px;
 }
-
-/* Stat cards: minimal, focused */
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
@@ -365,9 +346,7 @@ a { color: inherit; text-decoration: none; }
   margin-top: 4px;
 }
 
-/* ============================================================
-   Buttons — Crisp, intentional
-   ============================================================ */
+/* --- */
 
 .btn {
   display: inline-flex;
@@ -455,9 +434,7 @@ a { color: inherit; text-decoration: none; }
 .btn-lg { padding: 10px 22px; font-size: 14px; }
 .btn-icon { padding: 6px; width: 32px; height: 32px; }
 
-/* ============================================================
-   Forms — Clean, focused
-   ============================================================ */
+/* --- */
 
 .form-group { margin-bottom: 16px; }
 
@@ -510,9 +487,7 @@ a { color: inherit; text-decoration: none; }
 
 .form-select option { background: var(--bg-elevated); }
 
-/* ============================================================
-   Badges — Tight, readable
-   ============================================================ */
+/* --- */
 
 .badge {
   display: inline-flex;
@@ -549,9 +524,7 @@ a { color: inherit; text-decoration: none; }
 .status-dot.pending { background: var(--text-muted); }
 .status-dot.awaiting_approval { background: var(--warning); animation: pulse-dot-amber 1.5s infinite; }
 
-/* ============================================================
-   Quota Bar — Minimal
-   ============================================================ */
+/* --- */
 
 .quota-bar {
   width: 100%;
@@ -571,9 +544,7 @@ a { color: inherit; text-decoration: none; }
 .quota-fill.warning { background: var(--warning); }
 .quota-fill.critical { background: var(--danger); }
 
-/* ============================================================
-   Pipeline — The hero visual. Refined step visualization.
-   ============================================================ */
+/* --- */
 
 .pipeline {
   display: flex;
@@ -691,9 +662,7 @@ a { color: inherit; text-decoration: none; }
   word-break: break-all;
 }
 
-/* ============================================================
-   Workflow Builder — Step cards
-   ============================================================ */
+/* --- */
 
 .step-list {
   display: flex;
@@ -799,9 +768,7 @@ a { color: inherit; text-decoration: none; }
   background: var(--accent-dim);
 }
 
-/* ============================================================
-   Step Type Selector
-   ============================================================ */
+/* --- */
 
 .step-type-grid {
   display: grid;
@@ -828,9 +795,7 @@ a { color: inherit; text-decoration: none; }
 .step-type-option-label { font-weight: 600; font-size: 12px; }
 .step-type-option-desc { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
 
-/* ============================================================
-   Modal — Sharp, centered
-   ============================================================ */
+/* --- */
 
 .modal-overlay {
   position: fixed;
@@ -873,9 +838,7 @@ a { color: inherit; text-decoration: none; }
   gap: 8px;
 }
 
-/* ============================================================
-   Auth Page — Distinctive, not generic
-   ============================================================ */
+/* --- */
 
 .auth-page {
   min-height: 100vh;
@@ -1039,9 +1002,7 @@ a { color: inherit; text-decoration: none; }
   margin-bottom: 16px;
 }
 
-/* ============================================================
-   Org Switcher
-   ============================================================ */
+/* --- */
 
 .org-switcher {
   padding: 8px 10px;
@@ -1087,9 +1048,7 @@ a { color: inherit; text-decoration: none; }
   color: var(--text-muted);
 }
 
-/* ============================================================
-   Empty States
-   ============================================================ */
+/* --- */
 
 .empty-state {
   text-align: center;
@@ -1116,9 +1075,7 @@ a { color: inherit; text-decoration: none; }
   margin: 0 auto 16px;
 }
 
-/* ============================================================
-   Tables — Tight data display
-   ============================================================ */
+/* --- */
 
 .data-table { width: 100%; border-collapse: collapse; }
 
@@ -1143,9 +1100,7 @@ a { color: inherit; text-decoration: none; }
 
 .data-table tr:last-child td { border-bottom: none; }
 
-/* ============================================================
-   Toast
-   ============================================================ */
+/* --- */
 
 .toast-container {
   position: fixed;
@@ -1176,9 +1131,7 @@ a { color: inherit; text-decoration: none; }
 .toast-warning { border-left: 2px solid var(--warning); }
 .toast-info { border-left: 2px solid var(--info); }
 
-/* ============================================================
-   Loading
-   ============================================================ */
+/* --- */
 
 .spinner {
   width: 16px;
@@ -1211,9 +1164,7 @@ a { color: inherit; text-decoration: none; }
   font-weight: 500;
 }
 
-/* ============================================================
-   Animations — Snappy, purposeful
-   ============================================================ */
+/* --- */
 
 @keyframes fade-in {
   from { opacity: 0; }
@@ -1264,9 +1215,7 @@ a { color: inherit; text-decoration: none; }
   50% { transform: translate(-50%, -50%) scale(1.15); opacity: 0.7; }
 }
 
-/* ============================================================
-   Responsive
-   ============================================================ */
+/* --- */
 
 @media (max-width: 900px) {
   .app-layout { grid-template-columns: 1fr; }
