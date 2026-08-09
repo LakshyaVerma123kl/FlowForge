@@ -1,6 +1,1 @@
-[provider]
-name = "nhost"
-
-[auth]
-[auth.signup]
-autoSignIn = true
+# Nhost Project Configuration
