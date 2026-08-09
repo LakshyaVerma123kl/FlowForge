@@ -1,0 +1,16 @@
+[
+  {
+    "name": "check_scheduled_workflows",
+    "webhook": "{{ACTION_BASE_URL}}/scheduledTrigger",
+    "schedule": "* * * * *",
+    "include_in_metadata": true,
+    "payload": {},
+    "retry_conf": {
+      "num_retries": 0,
+      "timeout_seconds": 60,
+      "tolerance_seconds": 21600,
+      "retry_interval_seconds": 10
+    },
+    "comment": "Runs every minute to check for scheduled workflow triggers"
+  }
+]
