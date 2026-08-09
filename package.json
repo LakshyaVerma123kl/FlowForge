@@ -5,7 +5,7 @@
   "description": "AI Agent Workflow Builder — nhost + Hasura + PostgreSQL + GraphQL",
   "scripts": {
     "dev": "cd web && npm run dev",
-    "dev:functions": "npx tsx watch functions/server.ts",
+    "dev:functions": "npx tsx watch functions/_server.ts",
     "nhost:up": "npx nhost up",
     "setup": "npm install && cd web && npm install"
   },

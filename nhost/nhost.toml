@@ -1,0 +1,9 @@
+[provider]
+name = "nhost"
+
+[auth]
+[auth.signup]
+autoSignIn = true
+
+[functions]
+node = "20"
